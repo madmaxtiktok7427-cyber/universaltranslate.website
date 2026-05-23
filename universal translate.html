@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Translate</title>
+
+<style>
+
+@font-face{
+    font-family:"Unikurd";
+    src:local("Unikurd Hiwa");
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#0f0f14;
+    color:white;
+    font-family:"Unikurd", sans-serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.container{
+    width:100%;
+    max-width:900px;
+    background:#1d1d28;
+    border-radius:25px;
+    padding:30px;
+    box-shadow:0 0 40px rgba(0,0,0,0.5);
+}
+
+.title{
+    text-align:center;
+    font-size:35px;
+    margin-bottom:25px;
+    font-weight:bold;
+}
+
+.selects{
+    display:flex;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
+
+select{
+    flex:1;
+    min-width:200px;
+    padding:14px;
+    border:none;
+    border-radius:15px;
+    background:#2b2b38;
+    color:white;
+    font-size:17px;
+    font-family:"Unikurd", sans-serif;
+    outline:none;
+}
+
+textarea{
+    width:100%;
+    height:180px;
+    border:none;
+    border-radius:20px;
+    background:#2b2b38;
+    color:white;
+    padding:20px;
+    font-size:18px;
+    resize:none;
+    outline:none;
+    margin-bottom:20px;
+    font-family:"Unikurd", sans-serif;
+}
+
+textarea:focus{
+    background:#333344;
+}
+
+.buttons{
+    display:flex;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+button{
+    flex:1;
+    min-width:180px;
+    padding:15px;
+    border:none;
+    border-radius:15px;
+    font-size:17px;
+    cursor:pointer;
+    transition:0.3s;
+    font-family:"Unikurd", sans-serif;
+}
+
+.translate-btn{
+    background:#4f46e5;
+    color:white;
+}
+
+.translate-btn:hover{
+    background:#675dff;
+}
+
+.copy-btn{
+    background:#10b981;
+    color:white;
+}
+
+.copy-btn:hover{
+    background:#18d998;
+}
+
+.info{
+    margin-top:20px;
+    text-align:center;
+    opacity:0.7;
+}
+
+.kurdish{
+    font-family:"Unikurd", sans-serif;
+}
+
+.arabic{
+    font-family:Tahoma, sans-serif;
+}
+
+.japanese{
+    font-family:"Yu Gothic", sans-serif;
+}
+
+.chinese{
+    font-family:"Microsoft YaHei", sans-serif;
+}
+
+.korean{
+    font-family:"Malgun Gothic", sans-serif;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="title">🌍 Translate</div>
+
+    <div class="selects">
+
+        <select id="fromLang">
+            <option value="auto">ناسینەوەی خۆکار</option>
+
+            <option value="ckb">کوردی سۆرانی</option>
+            <option value="ku">کوردی</option>
+
+            <option value="en">ئینگلیزی</option>
+            <option value="ar">عەرەبی</option>
+            <option value="tr">تورکی</option>
+            <option value="fr">فەرەنسی</option>
+            <option value="de">ئەڵمانی</option>
+            <option value="es">ئیسپانی</option>
+            <option value="ru">ڕووسی</option>
+            <option value="ja">یابانی</option>
+            <option value="zh">چینی</option>
+            <option value="ko">کۆری</option>
+            <option value="it">ئیتاڵی</option>
+            <option value="pt">پورتوگالی</option>
+            <option value="hi">هندی</option>
+        </select>
+
+        <select id="toLang">
+
+            <option value="ckb">کوردی سۆرانی</option>
+            <option value="ku">کوردی</option>
+
+            <option value="en">ئینگلیزی</option>
+            <option value="ar">عەرەبی</option>
+            <option value="tr">تورکی</option>
+            <option value="fr">فەرەنسی</option>
+            <option value="de">ئەڵمانی</option>
+            <option value="es">ئیسپانی</option>
+            <option value="ru">ڕووسی</option>
+            <option value="ja">یابانی</option>
+            <option value="zh">چینی</option>
+            <option value="ko">کۆری</option>
+            <option value="it">ئیتاڵی</option>
+            <option value="pt">پورتوگالی</option>
+            <option value="hi">هندی</option>
+
+        </select>
+
+    </div>
+
+    <textarea id="inputText" placeholder="دەقەکەت لێرە بنووسە..."></textarea>
+
+    <div class="buttons">
+
+        <button class="translate-btn" onclick="translateText()">
+            وەرگێڕان
+        </button>
+
+        <button class="copy-btn" onclick="copyText()">
+            کۆپی کردن
+        </button>
+
+    </div>
+
+    <textarea id="outputText" readonly placeholder="ئەنجامی وەرگێڕان..."></textarea>
+
+    <div class="info">
+        ⚡ پشتگیری هەموو زمانەکان دەکات
+    </div>
+
+</div>
+
+<script>
+
+const outputText = document.getElementById("outputText");
+
+function applyFont(lang){
+
+    outputText.className = "";
+
+    if(lang === "ckb" || lang === "ku"){
+        outputText.classList.add("kurdish");
+    }
+
+    else if(lang === "ar"){
+        outputText.classList.add("arabic");
+    }
+
+    else if(lang === "ja"){
+        outputText.classList.add("japanese");
+    }
+
+    else if(lang === "zh"){
+        outputText.classList.add("chinese");
+    }
+
+    else if(lang === "ko"){
+        outputText.classList.add("korean");
+    }
+}
+
+async function translateText(){
+
+    const text = document.getElementById("inputText").value;
+    const from = document.getElementById("fromLang").value;
+    const to = document.getElementById("toLang").value;
+
+    if(text.trim() === ""){
+        alert("تکایە شتێک بنووسە");
+        return;
+    }
+
+    applyFont(to);
+
+    outputText.value = "چاوەڕێبە...";
+
+    try{
+
+        const url =
+        `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${from}&tl=${to}&dt=t&q=${encodeURIComponent(text)}`;
+
+        const response = await fetch(url);
+        const data = await response.json();
+
+        outputText.value = data[0][0][0];
+
+    }catch(error){
+
+        outputText.value = "هەڵەیەک ڕوویدا";
+
+    }
+
+}
+
+function copyText(){
+
+    outputText.select();
+    document.execCommand("copy");
+
+    alert("کۆپی کرا");
+}
+
+</script>
+
+</body>
+</html>
